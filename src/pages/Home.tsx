@@ -29,7 +29,7 @@ export function Home() {
           <div className="mx-auto max-w-3xl text-center">
             <button
               type="button"
-              onClick={() => gate({ source: 'hero_badge', title: 'Be first when we launch', body: 'Raincheck opens in 2027. Leave your email for early access and 20% off your first cover.' })}
+              onClick={() => gate({ title: 'Be first when we launch', body: 'Raincheck opens in 2027. Leave your email for early access and 20% off your first cover.' })}
               className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-green/30 bg-green-soft px-3 py-1 text-xs font-semibold text-green transition hover:bg-green/20"
             >
               <Sparkles size={13} /> Parametric rain cover · launching 2027 · get notified
@@ -148,7 +148,7 @@ export function Home() {
             <p className="mt-2 text-sm leading-relaxed text-muted">
               We weight each agency by its historical skill and price from the blend. When they disagree, you see it, and the price says so.
             </p>
-            <Button variant="secondary" size="sm" className="mt-4" onClick={() => gate({ source: 'home_sources_notify', title: 'Get launch updates', body: 'We’ll email you when Raincheck goes live and when we add new cities and forecast sources.' })}>
+            <Button variant="secondary" size="sm" className="mt-4" onClick={() => gate({ title: 'Get launch updates', body: 'We’ll email you when Raincheck goes live and when we add new cities and forecast sources.' })}>
               <Bell size={14} /> Notify me at launch
             </Button>
           </div>

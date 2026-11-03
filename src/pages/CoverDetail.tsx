@@ -37,7 +37,6 @@ export function CoverDetail() {
 
   const buy = () =>
     gate({
-      source: 'detail_buy',
       context: `${event.title} · ${fmtDate(date)} · ${fmtUSD(quote.premium)} → ${fmtUSD(quote.payout)}`,
       onContinue: () => navigate(`/checkout?city=${event.cityId}&date=${date}&t=${event.threshold}&w=${event.window}&p=${quote.premium}&title=${encodeURIComponent(event.title)}`),
     })
@@ -69,10 +68,10 @@ export function CoverDetail() {
               <div className="flex flex-col items-end gap-2">
                 <Badge tone={spread.tone}>{spread.label}</Badge>
                 <div className="flex gap-2">
-                  <Button variant="secondary" size="sm" onClick={() => gate({ source: 'detail_watch', title: 'Watchlists arrive at launch', body: 'Leave your email and we’ll ping you when this cover’s price moves.' })}>
+                  <Button variant="secondary" size="sm" onClick={() => gate({ title: 'Watchlists arrive at launch', body: 'Leave your email and we’ll ping you when this cover’s price moves.' })}>
                     <Star size={14} /> Watch
                   </Button>
-                  <Button variant="secondary" size="sm" onClick={() => gate({ source: 'detail_share' })}>
+                  <Button variant="secondary" size="sm" onClick={() => gate({})}>
                     <Share2 size={14} /> Share
                   </Button>
                 </div>

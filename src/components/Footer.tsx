@@ -4,7 +4,7 @@ import { useEmailGate } from './EmailGate'
 
 export function Footer() {
   const { gate } = useEmailGate()
-  const g = (source: string) => () => gate({ source })
+  const g = () => () => gate({})
   return (
     <footer className="mt-20 border-t border-border bg-bg-elev">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4">
@@ -27,17 +27,17 @@ export function Footer() {
           <ul className="space-y-2 text-sm text-text-2">
             <li><Link to="/quote" className="hover:text-text">Get a quote</Link></li>
             <li><Link to="/how-it-works" className="hover:text-text">How it works</Link></li>
-            <li><button onClick={g('footer_pricing')} className="hover:text-text">Pricing model</button></li>
-            <li><button onClick={g('footer_api')} className="hover:text-text">API for event platforms</button></li>
+            <li><button onClick={g()} className="hover:text-text">Pricing model</button></li>
+            <li><button onClick={g()} className="hover:text-text">API for event platforms</button></li>
           </ul>
         </div>
         <div>
           <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-faint">Company</div>
           <ul className="space-y-2 text-sm text-text-2">
-            <li><button onClick={g('footer_about')} className="hover:text-text">About</button></li>
-            <li><button onClick={g('footer_careers')} className="hover:text-text">Careers</button></li>
-            <li><button onClick={g('footer_press')} className="hover:text-text">Press</button></li>
-            <li><button onClick={g('footer_contact')} className="hover:text-text">Contact</button></li>
+            <li><button onClick={g()} className="hover:text-text">About</button></li>
+            <li><button onClick={g()} className="hover:text-text">Careers</button></li>
+            <li><button onClick={g()} className="hover:text-text">Press</button></li>
+            <li><button onClick={g()} className="hover:text-text">Contact</button></li>
           </ul>
         </div>
       </div>
@@ -45,8 +45,8 @@ export function Footer() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-faint sm:px-6">
           <span>© {new Date().getFullYear()} Raincheck. All rights reserved.</span>
           <div className="flex gap-4">
-            <button onClick={g('footer_terms')} className="hover:text-text-2">Terms</button>
-            <button onClick={g('footer_privacy')} className="hover:text-text-2">Privacy</button>
+            <button onClick={g()} className="hover:text-text-2">Terms</button>
+            <button onClick={g()} className="hover:text-text-2">Privacy</button>
           </div>
         </div>
       </div>

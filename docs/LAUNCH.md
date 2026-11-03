@@ -1,6 +1,6 @@
 # Raincheck launch test on Reddit
 
-Goal: find out whether strangers who hear about Raincheck for the first time are interested enough to leave an email. Every email lands in the Google Sheet with the button it came from (`source`), the page (`path`), the quote the person was holding (`context`) and the channel (`utm`).
+Goal: find out whether strangers who hear about Raincheck for the first time are interested enough to leave an email. The Google Sheet stores only the email and a timestamp, so channels are tested one at a time and attributed by date: everything that arrives in the 7 days after a post counts for that post. The `utm_campaign` values on the links below are there so the URLs differ per channel (handy in Reddit's own analytics); the site does not record them.
 
 ## Where to post
 
@@ -174,7 +174,7 @@ Attach two screenshots: the quote page with the payout panel, and a cover card g
 
 ## Channels outside Reddit
 
-Ranked by expected emails per hour of effort. Each gets its own `utm_campaign`.
+Ranked by expected emails per hour of effort. Run one at a time so the sheet's timestamps attribute emails to the right channel.
 
 | Channel | What to post | Why it fits | Notes |
 |---|---|---|---|
@@ -204,19 +204,19 @@ Suggested order for one week: day 1 Product Hunt "Coming soon" + directories (pa
 
 ## XYZ hypotheses
 
-Format: at least X% of Y will Z. Y is measured from Reddit's post insights (views are shown to the post author), Z from the Google Sheet. Window: 7 days after each post.
+Format: at least X% of Y will Z. Y is measured from Reddit's post insights (views are shown to the post author), Z from the Google Sheet timestamps. Window: 7 days after each post, one channel live at a time.
 
 | # | Hypothesis | Measure | Pass |
 |---|---|---|---|
-| H1 (primary) | At least 2% of people who view the r/SideProject post will leave their email on Raincheck. | leads with `utm_campaign=sideproject` ÷ post views | ≥ 2% with ≥ 500 views |
-| H2 (hook) | At least 50% of emails will be left from the pricing flow (source `quote_buy`, `detail_buy` or `checkout_pay`) rather than from Log in / Sign up / footer. | count by `source` column | ≥ 50% of all leads |
+| H1 (primary) | At least 2% of people who view the r/SideProject post will leave their email on Raincheck. | emails in the 7 days after the post ÷ post views | ≥ 2% with ≥ 500 views |
+| H2 (timing) | At least 60% of the emails from a post will arrive within 48 hours of posting. | timestamps in the sheet vs post time | ≥ 60% |
 | H3 (segment) | At least 30% of top-level comments across the three posts will name a concrete event (wedding, festival, trip, sports, business). | manual count of comments | ≥ 30% |
 
-Why these numbers: a cold landing page converts 1 to 3% of visitors to email; Reddit post views overcount (many never click), so 2% of views is a demanding bar. H2 tests the core bet that seeing "pay $100, get $285" is what creates intent. H3 checks that the use cases in the pitch are the ones people actually have.
+Why these numbers: a cold landing page converts 1 to 3% of visitors to email; Reddit post views overcount (many never click), so 2% of views is a demanding bar. H2 tests whether Reddit traffic is a spike or a tail, which decides whether to keep posting or to move to evergreen channels. H3 checks that the use cases in the pitch are the ones people actually have.
 
 ## Results template (fill in after 7 days)
 
-| Post | Date | Views | Upvotes | Comments | Emails (by utm) | Conversion |
+| Post | Date | Views | Upvotes | Comments | Emails (7 days) | Conversion |
 |---|---|---|---|---|---|---|
 | r/SideProject | | | | | | |
 | r/alphaandbetausers | | | | | | |

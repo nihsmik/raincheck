@@ -26,7 +26,7 @@ Pick a city and a date, choose what you pay, and see what you get back if the of
 - `/dashboard` My covers: active covers with live odds, settled history
 - `/how-it-works` Pricing formula and agency weights
 
-Every "commit" action (buy, pay, sign up, log in, watch, share, download…) opens an email-capture modal. Once an email is captured the action proceeds and the modal never shows again for that browser.
+Every "commit" action (buy, pay, sign up, log in, watch, share, download…) opens an email-capture modal. Only the email address is sent; the sheet stores it with a server-side timestamp and nothing else. Purchase flows continue once an email is on file; every other button reopens the modal with the stored address prefilled.
 
 ## Stack
 
@@ -55,11 +55,11 @@ Leads are POSTed to a Google Apps Script web app that appends a row to a Google 
 4. Open the URL in a browser. `{"ok":true,"leads":0}` means it works.
 5. Paste the URL into `SHEETS_ENDPOINT` in `src/lib/leads.ts`. An empty string switches the modal to demo mode (console only).
 
-Each row records: timestamp, email, source (which button), path, context (the quote they were holding), referrer, UTM query string, language, screen size, user agent. That is enough to test hypotheses like *"X% of visitors from channel Y will leave an email after seeing a quote"*.
+Each row is just `timestamp, email`. Channel attribution is done by posting to one channel at a time and reading the timestamps.
 
 ## Launch test
 
-The Reddit posting plan, post copy and XYZ hypotheses are in [`docs/LAUNCH.md`](docs/LAUNCH.md). Each channel link carries `utm_source` / `utm_campaign`, which the modal records in the `utm` column of the sheet.
+The Reddit posting plan, post copy and XYZ hypotheses are in [`docs/LAUNCH.md`](docs/LAUNCH.md).
 
 ## Project structure
 

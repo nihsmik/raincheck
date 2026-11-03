@@ -40,7 +40,7 @@ export function Dashboard() {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {active.map((p) => (
-            <ActivePolicy key={p.id} policy={p} onAlert={() => gate({ source: 'dashboard_alert', title: 'Price alerts at launch' })} />
+            <ActivePolicy key={p.id} policy={p} onAlert={() => gate({ title: 'Price alerts at launch' })} />
           ))}
         </div>
       )}

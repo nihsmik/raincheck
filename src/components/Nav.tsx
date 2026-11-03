@@ -62,10 +62,10 @@ export function Nav() {
         </nav>
 
         <div className="ml-auto hidden items-center gap-2 lg:ml-2 lg:flex">
-          <Button variant="ghost" onClick={() => gate({ source: 'nav_login', title: 'Accounts open at launch', body: 'Leave your email and we’ll create your account the day we go live.' })}>
+          <Button variant="ghost" onClick={() => gate({ title: 'Accounts open at launch', body: 'Leave your email and we’ll create your account the day we go live.' })}>
             Log in
           </Button>
-          <Button onClick={() => gate({ source: 'nav_signup' })}>Sign up</Button>
+          <Button onClick={() => gate({})}>Sign up</Button>
         </div>
 
         <button className="ml-auto rounded-md p-2 text-text-2 lg:hidden" onClick={() => setMobile((v) => !v)} aria-label="Menu">
@@ -92,10 +92,10 @@ export function Nav() {
             ))}
           </div>
           <div className="mt-3 flex gap-2">
-            <Button variant="secondary" className="flex-1" onClick={() => gate({ source: 'nav_login' })}>
+            <Button variant="secondary" className="flex-1" onClick={() => gate({})}>
               Log in
             </Button>
-            <Button className="flex-1" onClick={() => gate({ source: 'nav_signup' })}>
+            <Button className="flex-1" onClick={() => gate({})}>
               Sign up
             </Button>
           </div>

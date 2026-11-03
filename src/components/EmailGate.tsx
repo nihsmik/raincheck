@@ -1,12 +1,11 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { Check, Mail, Umbrella, X } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { useLocation } from 'react-router-dom'
 import { getStoredLead, storeLead, submitLead } from '../lib/leads'
 import { Button } from './ui'
 
 type GateOptions = {
-  source: string
+  /** Shown in the modal only (e.g. the quote being saved); never sent anywhere. */
   context?: string
   /** Runs after the email is captured (or immediately if already captured). */
   onContinue?: () => void
@@ -33,7 +32,6 @@ export function EmailGateProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [opts, setOpts] = useState<GateOptions | null>(null)
   const [captured, setCaptured] = useState<boolean>(() => !!getStoredLead())
-  const location = useLocation()
 
   const gate = useCallback(
     (o: GateOptions) => {
@@ -59,7 +57,6 @@ export function EmailGateProvider({ children }: { children: ReactNode }) {
         {open && opts && (
           <Modal
             opts={opts}
-            path={location.pathname}
             onClose={() => setOpen(false)}
             onCaptured={() => {
               setCaptured(true)
@@ -75,7 +72,7 @@ export function EmailGateProvider({ children }: { children: ReactNode }) {
   )
 }
 
-function Modal({ opts, path, onClose, onCaptured, onDone }: { opts: GateOptions; path: string; onClose: () => void; onCaptured: () => void; onDone: () => void }) {
+function Modal({ opts, onClose, onCaptured, onDone }: { opts: GateOptions; onClose: () => void; onCaptured: () => void; onDone: () => void }) {
   const stored = getStoredLead()
   const [email, setEmail] = useState(stored?.email ?? '')
   const [state, setState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
@@ -101,14 +98,7 @@ function Modal({ opts, path, onClose, onCaptured, onDone }: { opts: GateOptions;
     if (!valid || state === 'loading') return
     setState('loading')
     try {
-      await submitLead({
-        email: email.trim(),
-        source: opts.source,
-        path,
-        context: opts.context,
-        referrer: document.referrer,
-        utm: window.location.search,
-      })
+      await submitLead({ email: email.trim() })
       storeLead(email.trim())
       onCaptured()
       setState('done')

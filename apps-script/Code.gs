@@ -16,13 +16,14 @@
  * 4. Paste the web app URL into SHEETS_ENDPOINT in src/lib/leads.ts.
  * 5. Open the web app URL in a browser: {"ok":true,"leads":0} means it works.
  *
- * The frontend POSTs form-encoded fields with mode: "no-cors", so the browser
- * never reads the response. The row still gets appended.
+ * The frontend POSTs a single form field (email) with mode: "no-cors", so the
+ * browser never reads the response. The row still gets appended. Only the
+ * email and a server-side timestamp are stored; nothing else is collected.
  */
 
 var SHEET_ID = '1wLBitx4dfofbSbeXIF83KApIemZLM-_oiGrnvHqup4s'
 var SHEET_NAME = 'leads'
-var HEADERS = ['timestamp', 'email', 'source', 'path', 'context', 'referrer', 'utm', 'language', 'screen', 'userAgent']
+var HEADERS = ['timestamp', 'email']
 
 function getSheet_() {
   var ss = SpreadsheetApp.openById(SHEET_ID)
@@ -46,11 +47,7 @@ function doPost(e) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return json_({ ok: false, error: 'invalid email' })
     }
-    var row = HEADERS.map(function (h) {
-      if (h === 'timestamp') return p.timestamp || new Date().toISOString()
-      if (h === 'email') return email
-      return p[h] || ''
-    })
+    var row = [p.timestamp || new Date().toISOString(), email]
     var lock = LockService.getScriptLock()
     lock.waitLock(5000)
     getSheet_().appendRow(row)

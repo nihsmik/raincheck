@@ -7,11 +7,6 @@ export const SHEETS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwItnF29
 
 export type Lead = {
   email: string
-  source: string // which CTA opened the modal
-  path: string
-  context?: string // e.g. "New York · 2026-11-14 · $100"
-  referrer?: string
-  utm?: string
 }
 
 const KEY = 'rc_lead'
@@ -33,25 +28,17 @@ export function storeLead(email: string) {
   }
 }
 
+/** Sends only the email address. Nothing else about the visitor is collected. */
 export async function submitLead(lead: Lead): Promise<void> {
-  const payload = {
-    ...lead,
-    timestamp: new Date().toISOString(),
-    userAgent: navigator.userAgent,
-    language: navigator.language,
-    screen: `${window.screen.width}x${window.screen.height}`,
-  }
-
   if (!SHEETS_ENDPOINT) {
     // Demo mode: no endpoint configured. Simulate network latency.
     await new Promise((r) => setTimeout(r, 700))
-    console.info('[raincheck] lead captured (demo mode, not sent):', payload)
+    console.info('[raincheck] lead captured (demo mode, not sent):', lead.email)
     return
   }
 
   // Apps Script web apps don't return CORS headers → use no-cors with a
   // form-encoded body. The request succeeds opaquely; the sheet gets the row.
-  const body = new URLSearchParams()
-  Object.entries(payload).forEach(([k, v]) => body.append(k, String(v ?? '')))
+  const body = new URLSearchParams({ email: lead.email })
   await fetch(SHEETS_ENDPOINT, { method: 'POST', mode: 'no-cors', body })
 }

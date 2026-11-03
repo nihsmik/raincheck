@@ -26,7 +26,6 @@ export function Checkout() {
 
   const pay = () =>
     gate({
-      source: 'checkout_pay',
       context: `${quote.city.name} · ${date} · ${fmtUSD(quote.premium)}`,
       onContinue: () => {
         setPaying(true)

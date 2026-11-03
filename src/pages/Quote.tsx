@@ -38,7 +38,6 @@ export function Quote() {
   const buy = () => {
     const ctx = `${quote.city.name} · ${fmtDate(date)} · ${fmtUSD(quote.premium)} → ${fmtUSD(quote.payout)}`
     gate({
-      source: 'quote_buy',
       context: ctx,
       onContinue: () => navigate(`/checkout?city=${cityId}&date=${date}&t=${threshold}&w=${window_}&p=${quote.premium}`),
     })

@@ -52,7 +52,7 @@ export function Confirmation() {
         <Link to="/dashboard">
           <Button size="lg" className="w-full sm:w-auto"><LayoutDashboard size={16} /> View my covers</Button>
         </Link>
-        <Button size="lg" variant="secondary" onClick={() => gate({ source: 'confirmation_pdf', title: 'Policy documents at launch' })}>
+        <Button size="lg" variant="secondary" onClick={() => gate({ title: 'Policy documents at launch' })}>
           <Download size={16} /> Download policy
         </Button>
       </div>
