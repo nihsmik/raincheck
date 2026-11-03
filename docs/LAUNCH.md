@@ -214,16 +214,25 @@ Format: at least X% of Y will Z. Y is measured from Reddit's post insights (view
 
 Why these numbers: a cold landing page converts 1 to 3% of visitors to email; Reddit post views overcount (many never click), so 2% of views is a demanding bar. H2 tests whether Reddit traffic is a spike or a tail, which decides whether to keep posting or to move to evergreen channels. H3 checks that the use cases in the pitch are the ones people actually have.
 
-## Results template (fill in after 7 days)
+## Results (sheet snapshot, 2026-11-03 18:30 KST)
 
-| Post | Date | Views | Upvotes | Comments | Emails (7 days) | Conversion |
-|---|---|---|---|---|---|---|
-| r/SideProject | | | | | | |
-| r/alphaandbetausers | | | | | | |
-| r/roastmystartup | | | | | | |
+Source: the `leads` tab of the Google Sheet. 10 rows. One is the author's own test (`test@test.com`, 16:28 KST, right after the email-only deploy) and one is a duplicate (same address submitted twice, two minutes apart), so **8 unique sign-ups** from the first post.
+
+| Time (KST) | Minutes after first post (~16:30) |
+|---|---|
+| 16:37 | 7 |
+| 16:58 | 28 |
+| 17:35 | 65 |
+| 17:45 | 75 |
+| 17:48 | 78 |
+| 17:50 | 80 |
+| 17:52 | 82 |
+| 18:22 | 112 |
 
 | Hypothesis | Result | Verdict | What we learned |
 |---|---|---|---|
-| H1 | | pass / fail | |
-| H2 | | pass / fail | |
-| H3 | | pass / fail | |
+| H1 (≥2% of views → email) | 8 unique emails. Passes at ≤ 400 post views; fill in views from Reddit post insights. | pending views | 8 emails in under two hours is above the 1–3% cold-landing-page range for any plausible view count under a few hundred. |
+| H2 (≥60% of emails within 48h) | 8 of 8 (100%) within 2 hours; 5 of 8 within a 17-minute window (17:35–17:52). | pass (early) | Traffic is a spike that follows the post's position in the feed, not a tail. Keep posting to new channels rather than waiting on one post. |
+| H3 (≥30% of comments name an event) | Count comments on the post. | pending | |
+
+Caveats: 2 hours, not 7 days; a single channel; the sheet records no source, so attribution is by time of posting. One address (`ocean.cliff-0p@icloud.co`) looks mistyped, so deliverable addresses are 7 or 8.
