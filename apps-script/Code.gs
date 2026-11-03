@@ -2,23 +2,31 @@
  * Raincheck → Google Sheets lead collector.
  *
  * Setup
- * 1. Create a Google Sheet. Rename the first tab to "leads".
- * 2. Extensions → Apps Script. Replace the default code with this file.
+ * 1. Set SHEET_ID below to the ID in your sheet's URL
+ *    (https://docs.google.com/spreadsheets/d/<SHEET_ID>/edit). A "leads" tab is
+ *    created automatically with a header row.
+ * 2. Open script.google.com (or Extensions → Apps Script from the sheet).
+ *    Replace the default code with this file and save.
  * 3. Deploy → New deployment → Type: Web app
  *      Execute as: Me
  *      Who has access: Anyone
+ *    Already deployed once? Deploy → Manage deployments → pencil icon →
+ *    Version: "New version" → Deploy. The URL stays the same. Without this
+ *    step the web app keeps serving the old code ("doPost not found").
  * 4. Copy the web app URL into .env as VITE_SHEETS_ENDPOINT (and into
  *    Netlify → Site settings → Environment variables), then redeploy the site.
+ * 5. Open the web app URL in a browser: {"ok":true,"leads":0} means it works.
  *
  * The frontend POSTs form-encoded fields with mode: "no-cors", so the browser
  * never reads the response. The row still gets appended.
  */
 
+var SHEET_ID = '1wLBitx4dfofbSbeXIF83KApIemZLM-_oiGrnvHqup4s'
 var SHEET_NAME = 'leads'
 var HEADERS = ['timestamp', 'email', 'source', 'path', 'context', 'referrer', 'utm', 'language', 'screen', 'userAgent']
 
 function getSheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet()
+  var ss = SpreadsheetApp.openById(SHEET_ID)
   var sheet = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME)
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(HEADERS)
