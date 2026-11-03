@@ -1,7 +1,8 @@
-import { ArrowRight, CalendarDays, CloudRain, MapPin, Search, ShieldCheck, Sparkles, Zap } from 'lucide-react'
+import { ArrowRight, Bell, CalendarDays, CloudRain, MapPin, Search, ShieldCheck, Sparkles, Zap } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CoverCard } from '../components/CoverCard'
+import { useEmailGate } from '../components/EmailGate'
 import { RainScene } from '../components/RainScene'
 import { Button, Card, SectionTitle } from '../components/ui'
 import { AGENCIES } from '../data/agencies'
@@ -11,6 +12,7 @@ import { addDays, toISODate, today } from '../lib/format'
 
 export function Home() {
   const navigate = useNavigate()
+  const { gate } = useEmailGate()
   const [cat, setCat] = useState<'All' | Category>('All')
   const [city, setCity] = useState('nyc')
   const [date, setDate] = useState(toISODate(addDays(today(), 14)))
@@ -25,9 +27,13 @@ export function Home() {
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(11,14,20,0.2),rgba(11,14,20,0.85)_70%,#0B0E14)]" />
         <div className="relative mx-auto max-w-7xl px-4 pb-14 pt-16 sm:px-6 sm:pt-24">
           <div className="mx-auto max-w-3xl text-center">
-            <div className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-green/30 bg-green-soft px-3 py-1 text-xs font-semibold text-green">
-              <Sparkles size={13} /> Parametric rain cover · launching 2027
-            </div>
+            <button
+              type="button"
+              onClick={() => gate({ source: 'hero_badge', title: 'Be first when we launch', body: 'Raincheck opens in 2027. Leave your email for early access and 20% off your first cover.' })}
+              className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-green/30 bg-green-soft px-3 py-1 text-xs font-semibold text-green transition hover:bg-green/20"
+            >
+              <Sparkles size={13} /> Parametric rain cover · launching 2027 · get notified
+            </button>
             <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">
               If it rains, <span className="text-green">you get paid.</span>
             </h1>
@@ -142,6 +148,9 @@ export function Home() {
             <p className="mt-2 text-sm leading-relaxed text-muted">
               We weight each agency by its historical skill and price from the blend. When they disagree, you see it, and the price says so.
             </p>
+            <Button variant="secondary" size="sm" className="mt-4" onClick={() => gate({ source: 'home_sources_notify', title: 'Get launch updates', body: 'We’ll email you when Raincheck goes live and when we add new cities and forecast sources.' })}>
+              <Bell size={14} /> Notify me at launch
+            </Button>
           </div>
           <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-3">
             {AGENCIES.map((a) => (

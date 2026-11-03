@@ -37,8 +37,11 @@ export function EmailGateProvider({ children }: { children: ReactNode }) {
 
   const gate = useCallback(
     (o: GateOptions) => {
-      if (captured) {
-        o.onContinue?.()
+      // Purchase flows continue straight through once an email is on file.
+      // Everything else (log in, sign up, watch, share, footer links…) always
+      // opens the modal so every click is a chance to collect or update an email.
+      if (captured && o.onContinue) {
+        o.onContinue()
         return
       }
       setOpts(o)
@@ -73,12 +76,15 @@ export function EmailGateProvider({ children }: { children: ReactNode }) {
 }
 
 function Modal({ opts, path, onClose, onCaptured, onDone }: { opts: GateOptions; path: string; onClose: () => void; onCaptured: () => void; onDone: () => void }) {
-  const [email, setEmail] = useState('')
+  const stored = getStoredLead()
+  const [email, setEmail] = useState(stored?.email ?? '')
   const [state, setState] = useState<'idle' | 'loading' | 'done' | 'error'>('idle')
   const inputRef = useRef<HTMLInputElement>(null)
+  const already = !!stored
 
   useEffect(() => {
     inputRef.current?.focus()
+    inputRef.current?.select()
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'
@@ -147,8 +153,8 @@ function Modal({ opts, path, onClose, onCaptured, onDone }: { opts: GateOptions;
               >
                 <Check size={28} strokeWidth={3} />
               </motion.div>
-              <h3 className="text-lg font-bold">You're on the list</h3>
-              <p className="mt-1 text-sm text-muted">We'll email you the moment Raincheck goes live.</p>
+              <h3 className="text-lg font-bold">{already ? "You're all set" : "You're on the list"}</h3>
+              <p className="mt-1 text-sm text-muted">We'll email {email.trim()} the moment Raincheck goes live.</p>
             </div>
           ) : (
             <>
@@ -156,10 +162,13 @@ function Modal({ opts, path, onClose, onCaptured, onDone }: { opts: GateOptions;
                 <Umbrella size={22} />
               </div>
               <h3 id="gate-title" className="text-xl font-bold tracking-tight">
-                {opts.title ?? 'Raincheck is launching soon'}
+                {opts.title ?? (already ? "You're on the early-access list" : 'Raincheck is launching soon')}
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">
-                {opts.body ?? 'Leave your email to get early access and 20% off your first cover. No spam, one email when we launch.'}
+                {opts.body ??
+                  (already
+                    ? 'This opens at launch. We already have your email; confirm it below or switch to a different address.'
+                    : 'Leave your email to get early access and 20% off your first cover. No spam, one email when we launch.')}
               </p>
               {opts.context && (
                 <div className="mt-3 rounded-lg border border-border bg-surface-2 px-3 py-2 text-xs text-text-2">
@@ -188,7 +197,7 @@ function Modal({ opts, path, onClose, onCaptured, onDone }: { opts: GateOptions;
                       Saving…
                     </span>
                   ) : (
-                    'Get early access'
+                    already ? 'Keep me posted' : 'Get early access'
                   )}
                 </Button>
                 {state === 'error' && <p className="text-center text-xs text-rose">Something went wrong. Please try again.</p>}
