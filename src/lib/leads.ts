@@ -1,8 +1,9 @@
 /**
  * Lead capture → Google Sheets via Google Apps Script web app.
- * Set VITE_SHEETS_ENDPOINT in .env (see apps-script/Code.gs and README).
+ * The web app only appends rows (see apps-script/Code.gs), so the URL is safe
+ * to ship in the bundle. Set it to '' to run in demo mode (console only).
  */
-export const SHEETS_ENDPOINT: string = (import.meta.env.VITE_SHEETS_ENDPOINT as string | undefined) ?? ''
+export const SHEETS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwItnF29STd85_92S0Y9V189bSu_kZKtuHoV0a5ahMA1XUJ8W0HgtbIF11PdwT_xApUsw/exec'
 
 export type Lead = {
   email: string
