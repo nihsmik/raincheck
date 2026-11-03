@@ -15,6 +15,34 @@ Most consumer subreddits (r/weddingplanning, r/Weddingsunder10k, r/insurance) ba
 
 Spacing: one subreddit per day, Tuesday to Thursday, 9 to 11 am US Eastern. Posting the same link in several subreddits within an hour trips Reddit's spam filter. The account should have a little comment history first.
 
+## Higher-risk places worth trying anyway
+
+These communities contain the actual customers, but their rules ban promotion, so a link post may be removed within minutes. The removal itself is a data point (log it in the results table), and a post that survives even an hour can bring better-qualified visitors than r/SideProject. Use a different `utm_campaign` for each.
+
+| Subreddit | Who is there | Risk | How to post |
+|---|---|---|---|
+| r/weddingplanning | Couples planning outdoor weddings | Very high (no vendors, no promo, no market research) | Question post, no link, no brand name: "Did anyone insure against rain for an outdoor wedding? What would you have paid?" Share the link only if someone asks. |
+| r/Weddingsunder10k, r/wedding | Budget-conscious couples | High | Same question-post approach; smaller mod teams, posts live longer. |
+| r/eventplanning, r/EventProduction | Professional planners who eat the loss when it rains | Medium | "I'm prototyping parametric rain cover for events, would this change how you contract?" Link in body is often tolerated if framed as feedback. |
+| r/foodtrucks | Operators who lose a day's revenue to rain | Medium | Ask what a rained-out Saturday costs them, then show the quote page. |
+| r/WeddingPhotography, r/weddingvideography | Vendors with rain-cancellation exposure | Medium | Feedback framing. |
+| r/festivals, r/Glastonbury_Festival, r/aves | Festival-goers; mud is a running joke in the UK | Medium | Light tone: "Would you pay £10 to get £40 back if it rains on day one?" |
+| r/running, r/golf | Race-day and tee-time rain-outs | Medium | Question post about rain cancellations, link when asked. |
+| r/weather, r/meteorology | Forecast nerds | Low to medium | Lead with the pricing model: "I price rain cover from a skill-weighted blend of six models. Does this weighting make sense?" They will argue about ECMWF vs GFS, which is engagement. |
+| r/Kalshi, r/PredictionMarkets, r/Polymarket | People who already trade weather contracts | Low | "Insurance built on the same math as Kalshi's weather markets." They will get it instantly. |
+| r/Design_Critiques, r/UI_Design, r/reactjs | Designers and front-end devs | Low | Feedback on the dark UI and the payout animation; links allowed. |
+| r/Startup_Ideas, r/indiehackers, r/EntrepreneurRideAlong, r/SaaS | Founders | Low to medium | Journey framing: "Built this in a week for a class, here is what the numbers say." |
+| r/InternetIsBeautiful | General audience | High (they remove sites that gate with email) | Try once; if removed, don't repost. |
+| r/startups | Founders | Medium | Only in the monthly "Share Your Startup" thread, otherwise removed. |
+
+Rules of thumb for the high-risk ones: no link and no brand name in the title; one paragraph of genuine question before anything about the product; answer every comment within the hour; never post the same text in two subreddits on the same day; if a post is removed, do not repost it there, message the mods once and move on.
+
+**Question post for r/weddingplanning (no link)**
+
+> Title: Did anyone look into rain insurance for an outdoor ceremony? What did it cost?
+>
+> We're planning a garden ceremony next summer and the tent backup alone is a third of the venue price. I went down a rabbit hole on "parametric" weather cover (you get a fixed payout if a nearby weather station records rain, no claim process) and was surprised it barely exists for consumers. Curious whether anyone here bought something like it, what it cost, and whether it paid out. If it existed at, say, $100 for a $300 payout on a 30% rain day, would you buy it or just rent the tent?
+
 ## Post 1: r/SideProject
 
 **Title**
