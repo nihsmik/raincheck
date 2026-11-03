@@ -172,6 +172,36 @@ Attach two screenshots: the quote page with the payout panel, and a cover card g
 
 > What I'm unsure about: adverse selection (people buying only when the forecast already looks bad), whether 1.2× loading is enough, and whether consumers will ever trust a product where the gauge, not they, decides. Link: https://ephemeral-lokum-2f5bd7.netlify.app/?utm_source=reddit&utm_campaign=roast
 
+## Channels outside Reddit
+
+Ranked by expected emails per hour of effort. Each gets its own `utm_campaign`.
+
+| Channel | What to post | Why it fits | Notes |
+|---|---|---|---|
+| Hacker News, "Show HN" | `Show HN: Raincheck – rain insurance priced from a 6-model forecast consensus` + a first comment explaining the pricing formula and the adverse-selection problem | HN loves a pricing model with a formula and will argue about ECMWF vs GFS. One front-page hour brings thousands of visitors. | Post 8–10 am US Eastern, weekday. Text-only, no marketing tone. `utm_campaign=hn` |
+| Product Hunt | Create a "Coming soon" page now (collects emails natively), full launch later with 3 screenshots and a 30-second screen recording | Built for early-access sign-ups; "Coming soon" needs no launch day. | Needs a maker account a few days old. `utm_campaign=producthunt` |
+| X / Twitter, "build in public" | 1 thread: the problem, 3 screenshots, the formula, the link. Tag `#buildinpublic`, reply to weather/insurtech/prediction-market accounts | Kalshi and Polymarket communities live here; quote-tweeting a Kalshi weather market with "this is the insurance version" travels. | `utm_campaign=twitter` |
+| LinkedIn post | Same story in a professional register: parametric insurance, event industry loss, B2B embed for ticketing platforms | Event planners, insurtech people and professors are on LinkedIn; good for the presentation story ("an insurtech founder replied"). | `utm_campaign=linkedin` |
+| Indie Hackers (indiehackers.com) | Product page + a post "Built a parametric insurance prototype in a week, here's the pricing math" | Founder audience that signs up for things and gives feedback. | `utm_campaign=indiehackers` |
+| BetaList, Uneed, MicroLaunch, Fazier, launching.today | Submit the site with tagline + screenshot | Free directories that exist to list early-access products; each sends a trickle of sign-ups for weeks. | 10 minutes each. `utm_campaign=directories` |
+| Dev.to / Hashnode article | "How I priced rain insurance like a prediction market (React + a seeded forecast engine)" with the formula and code snippets | Long-tail search traffic and developer credibility; links allowed. | `utm_campaign=devto` |
+| Wedding forums: Weddingbee, The Knot community, WeddingWire forums, Hitched (UK) | The r/weddingplanning question post (no brand in title), link in the thread | Same audience as Reddit, far less aggressive moderation. | `utm_campaign=weddingforums` |
+| Facebook groups: "Wedding Planning", "Food Truck Owners", "Event Planners Network", local festival groups | The feedback-framed posts above, shortened | Huge groups, question posts survive if you join and comment first. | Admin approval often required. `utm_campaign=facebook` |
+| Quora | Answer "Is there insurance for rain on a wedding day?", "What happens if it rains at an outdoor wedding?" with a real answer and the link at the end | Evergreen search traffic from people with exactly this problem. | `utm_campaign=quora` |
+| Discord: Kalshi, Polymarket, Indie Hackers, Buildspace, Design Buddies | Drop the link in #showcase / #feedback channels | Prediction-market people get the pricing instantly. | `utm_campaign=discord` |
+| TikTok / YouTube Shorts / Instagram Reels | 20-second screen recording: type $100, watch $285 appear, "if it rains on your wedding you get paid" | The payout animation is the hook; short video is how it spreads to non-tech people. | Link in bio. `utm_campaign=shorts` |
+| Korean communities: GeekNews (Show GN), Disquiet, 커리어리 | Korean write-up of the idea and the pricing engine, link to the English site | Good for local feedback and for the class itself; mark it as a global prototype. | `utm_campaign=kr` |
+
+Suggested order for one week: day 1 Product Hunt "Coming soon" + directories (passive, start early), day 2 Show HN, day 3 X thread + LinkedIn, day 4 Indie Hackers + Dev.to article, day 5 wedding forums + Quora answers, weekend Facebook groups and Discords.
+
+**Show HN first comment (paste as your own comment right after posting)**
+
+> Author here. Raincheck is a front-end prototype of parametric rain cover: pick a city, a date and a time window, choose what you pay, and if the nearest official station records rain above a threshold, a fixed payout settles automatically.
+>
+> The pricing is the part I want torn apart. price per $1 = consensus × 1.2 × (1 + spread/2) + 0.03, where consensus is a skill-weighted blend of six agencies (ECMWF 24%, NOAA 20%, UKMO 18%, JMA 14%, DWD 14%, Météo-France 10%) and spread is the gap between the most and least pessimistic model, charged as an uncertainty loading. Floor 6¢, cap 92¢, purchase window 30 days to 48 hours before the event.
+>
+> Known problems: adverse selection (people buy when the forecast already looks bad, partly handled by the 48-hour cutoff and the price moving with the forecast), basis risk (the station is dry while the venue is wet), and whether 1.2× loading covers a reinsurance pool. Forecasts in the demo are simulated. Happy to answer anything.
+
 ## XYZ hypotheses
 
 Format: at least X% of Y will Z. Y is measured from Reddit's post insights (views are shown to the post author), Z from the Google Sheet. Window: 7 days after each post.
