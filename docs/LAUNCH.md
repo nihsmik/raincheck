@@ -43,6 +43,83 @@ Rules of thumb for the high-risk ones: no link and no brand name in the title; o
 >
 > We're planning a garden ceremony next summer and the tent backup alone is a third of the venue price. I went down a rabbit hole on "parametric" weather cover (you get a fixed payout if a nearby weather station records rain, no claim process) and was surprised it barely exists for consumers. Curious whether anyone here bought something like it, what it cost, and whether it paid out. If it existed at, say, $100 for a $300 payout on a 30% rain day, would you buy it or just rent the tent?
 
+## Feedback-framed posts for the medium-risk subreddits
+
+Shared rules: the title is a question to the community, not an announcement. The first paragraph is about their problem, the product comes second, the link comes last with a one-line "it's a prototype, nothing is for sale". Flair as "Discussion" or "Question" where the subreddit has flairs. One subreddit per day.
+
+### r/eventplanning
+
+**Title:** Planners: when an outdoor event gets rained out, who actually eats the loss? Testing a rain-payout idea and want your reality check.
+
+> I'm prototyping a product for a class and need to know if the problem is real for people who do this for a living.
+>
+> The idea: parametric rain cover for a specific event. You pick the venue, the date and the hours that matter (say 2 to 6 pm), and if the nearest official weather station records more than a set amount of rain in that window, a fixed payout lands automatically. No claim, no loss adjuster, no "prove the client cancelled".
+>
+> Pricing comes from a consensus of six forecast agencies: 30% chance of rain means roughly 39¢ per $1 of cover. Book 30 days out and the price sits near the seasonal average; wait until the models agree on rain and it climbs.
+>
+> Questions for planners:
+> 1. When it rains, who loses the money today: client, venue, you, vendors?
+> 2. Do your contracts already have weather clauses, and do they work?
+> 3. Would you bundle something like this into a quote, or is it the client's problem?
+>
+> Clickable prototype (simulated forecasts, nothing for sale): https://ephemeral-lokum-2f5bd7.netlify.app/?utm_source=reddit&utm_campaign=eventplanning
+
+### r/EventProduction
+
+**Title:** Production folks: has anyone priced weather risk into a job instead of just hoping? Looking for feedback on a parametric rain cover prototype.
+
+> Building a prototype that pays out automatically when a weather station near the site records rain above a threshold during the load-in / show window. The price is the forecast probability from six agencies plus a margin, so a 20% day costs about 27¢ per $1 covered.
+>
+> I'd like to know from people who run outdoor shows: what's the number that actually hurts when it rains (crew overtime, cancelled talent, refunds)? Is it worth insuring at all or do you just build it into the day rate? Does an automatic payout matter, or is the claims hassle not the real problem?
+>
+> Prototype here if you want to poke at the pricing (simulated data): https://ephemeral-lokum-2f5bd7.netlify.app/?utm_source=reddit&utm_campaign=eventproduction
+
+### r/foodtrucks
+
+**Title:** What does a rained-out Saturday actually cost you? Testing an idea where you get paid when it rains.
+
+> Trying to figure out if this is a real problem or just one I imagine. If you've prepped for a festival or a market and the day gets washed out, what's the damage: wasted food, lost sales, event fee you don't get back?
+>
+> I built a prototype that works like this: pick your city and the date of the event, choose what you want to pay (say $60), and if the official weather station records more than a few millimetres of rain during your service hours, you get a fixed amount back (around $160 on a 30%-chance day). The payout is automatic, no claim form.
+>
+> Would you buy this before a big event? What premium feels fair for a day you'd otherwise lose $500 on?
+>
+> Prototype (nothing real yet, simulated forecasts): https://ephemeral-lokum-2f5bd7.netlify.app/?utm_source=reddit&utm_campaign=foodtrucks
+
+### r/WeddingPhotography (same text works for r/weddingvideography)
+
+**Title:** Photographers: when an outdoor wedding moves indoors or gets cut short by rain, do you lose money? Want your take on a rain-payout prototype.
+
+> I know the couple's loss when it rains, but I'm less sure about yours: shorter golden-hour window, extra hours waiting out a storm, a rescheduled shoot you can't bill. Does rain cost you anything you can put a number on?
+>
+> The prototype pays a fixed amount if the station nearest the venue records rain above a threshold during the ceremony window. Price is the consensus rain probability from six forecast agencies. You'd see it as "pay $50, get $140 if it rains".
+>
+> Would you ever buy this yourself, or does this belong to the couple? And would you mention it to clients?
+>
+> Clickable prototype, simulated data: https://ephemeral-lokum-2f5bd7.netlify.app/?utm_source=reddit&utm_campaign=weddingphoto
+
+### r/festivals (r/Glastonbury_Festival: swap the example to Worthy Farm and use £)
+
+**Title:** Would you pay $10 to get $35 back if it rains on day one? Honest feedback wanted on a rain-payout prototype.
+
+> Every festival thread has a "bring wellies" comment and a story about the year it flooded. I'm testing whether people would actually pay a little to be compensated when it happens.
+>
+> How it works: pick the festival city and the day, pay what you like, and if the local weather station records rain above a threshold that day, a payout hits your account automatically. The price moves with the forecast, so buying when you buy the ticket is cheapest.
+>
+> Would you do it? What amount makes it worth the bother? Or is rain just part of the experience and insuring it misses the point?
+>
+> Prototype (simulated forecasts, not for sale yet): https://ephemeral-lokum-2f5bd7.netlify.app/?utm_source=reddit&utm_campaign=festivals
+
+### r/running (same for r/golf with "tee time" instead of "race")
+
+**Title:** When a race gets cancelled or you DNS for weather, is there anything you'd want paid back? Testing a rain-payout idea.
+
+> Travel, hotel, the entry fee that never gets refunded. I'm prototyping a product that pays a fixed amount if the official station near the race records rain above a threshold during the race window. Price is the forecast probability from six agencies, so a 25% day is about 33¢ per $1 covered, and it's locked when you buy.
+>
+> Runners: is this something you'd want for a destination race, or is weather risk just accepted? What's the number you'd want covered?
+>
+> Prototype with simulated data: https://ephemeral-lokum-2f5bd7.netlify.app/?utm_source=reddit&utm_campaign=running
+
 ## Post 1: r/SideProject
 
 **Title**
