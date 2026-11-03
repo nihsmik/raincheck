@@ -57,6 +57,10 @@ Leads are POSTed to a Google Apps Script web app that appends a row to a Google 
 
 Each row records: timestamp, email, source (which button), path, context (the quote they were holding), referrer, UTM query string, language, screen size, user agent. That is enough to test hypotheses like *"X% of visitors from channel Y will leave an email after seeing a quote"*.
 
+## Launch test
+
+The Reddit posting plan, post copy and XYZ hypotheses are in [`docs/LAUNCH.md`](docs/LAUNCH.md). Each channel link carries `utm_source` / `utm_campaign`, which the modal records in the `utm` column of the sheet.
+
 ## Project structure
 
 ```
