@@ -1,21 +1,22 @@
-import { ArrowRight, Bell, CalendarDays, CloudRain, MapPin, Search, ShieldCheck, Sparkles, Zap } from 'lucide-react'
+import { ArrowRight, BookOpen, CalendarDays, CloudRain, MapPin, Search, ShieldCheck, Sparkles, Zap } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CoverCard } from '../components/CoverCard'
-import { useEmailGate } from '../components/EmailGate'
 import { RainScene } from '../components/RainScene'
 import { Button, Card, SectionTitle } from '../components/ui'
 import { AGENCIES } from '../data/agencies'
 import { CITIES } from '../data/cities'
 import { CATEGORIES, FEATURED, type Category } from '../data/events'
+import { useAuth } from '../lib/auth'
 import { addDays, toISODate, today } from '../lib/format'
+import { MAX_LEAD_DAYS } from '../lib/pricing'
 
 export function Home() {
   const navigate = useNavigate()
-  const { gate } = useEmailGate()
+  const { session } = useAuth()
   const [cat, setCat] = useState<'All' | Category>('All')
   const [city, setCity] = useState('nyc')
-  const [date, setDate] = useState(toISODate(addDays(today(), 14)))
+  const [date, setDate] = useState(toISODate(addDays(today(), 7)))
 
   const list = useMemo(() => (cat === 'All' ? FEATURED : FEATURED.filter((e) => e.category === cat)), [cat])
 
@@ -27,13 +28,12 @@ export function Home() {
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(11,14,20,0.2),rgba(11,14,20,0.85)_70%,#0B0E14)]" />
         <div className="relative mx-auto max-w-7xl px-4 pb-14 pt-16 sm:px-6 sm:pt-24">
           <div className="mx-auto max-w-3xl text-center">
-            <button
-              type="button"
-              onClick={() => gate({ title: 'Be first when we launch', body: 'Raincheck opens in 2027. Leave your email for early access and 20% off your first cover.' })}
+            <Link
+              to={session ? '/quote' : '/signup'}
               className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-green/30 bg-green-soft px-3 py-1 text-xs font-semibold text-green transition hover:bg-green/20"
             >
-              <Sparkles size={13} /> Parametric rain cover · launching 2027 · get notified
-            </button>
+              <Sparkles size={13} /> {session ? 'Pilot is live · price your next event' : 'Pilot is live · sign up and get $10 of credit'}
+            </Link>
             <h1 className="text-4xl font-extrabold tracking-tight sm:text-6xl">
               If it rains, <span className="text-green">you get paid.</span>
             </h1>
@@ -65,7 +65,7 @@ export function Home() {
                 type="date"
                 value={date}
                 min={toISODate(addDays(today(), 2))}
-                max={toISODate(addDays(today(), 30))}
+                max={toISODate(addDays(today(), MAX_LEAD_DAYS))}
                 onChange={(e) => setDate(e.target.value)}
                 className="h-12 w-full bg-transparent text-sm font-medium text-text outline-none"
               />
@@ -77,7 +77,7 @@ export function Home() {
 
           <div className="mx-auto mt-8 grid max-w-2xl grid-cols-3 gap-3 text-center">
             {[
-              { v: '$2.4M', l: 'cover sold in beta' },
+              { v: '$10', l: 'free credit on sign-up' },
               { v: '6', l: 'forecast agencies' },
               { v: '< 24h', l: 'automatic payout' },
             ].map((s) => (
@@ -94,7 +94,7 @@ export function Home() {
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <SectionTitle
           title="Popular covers"
-          subtitle="Live prices for events people are covering right now."
+          subtitle="Live prices from today's forecast runs."
           action={
             <Link to="/quote" className="hidden items-center gap-1 text-sm font-semibold text-green hover:underline sm:inline-flex">
               Build your own <ArrowRight size={14} />
@@ -124,7 +124,7 @@ export function Home() {
         <SectionTitle title="How it works" subtitle="Insurance that behaves like a market: transparent odds, instant settlement." />
         <div className="grid gap-4 md:grid-cols-3">
           {[
-            { icon: MapPin, t: 'Pick a place and a day', d: 'Choose a city, an event date up to 30 days out, and the hours that matter. We show what six forecast agencies think.' },
+            { icon: MapPin, t: 'Pick a place and a day', d: 'Choose a city, an event date up to 15 days out, and the hours that matter. We show what six forecast agencies think.' },
             { icon: Zap, t: 'Choose what you pay', d: 'The price per $1 of cover is the consensus chance of rain, plus a small margin. Pay $100 at 38¢ and you hold $263 of cover.' },
             { icon: ShieldCheck, t: 'The gauge decides', d: 'If the official station records rain above your threshold during your window, the payout lands in your account. No claim form.' },
           ].map((s) => (
@@ -148,9 +148,11 @@ export function Home() {
             <p className="mt-2 text-sm leading-relaxed text-muted">
               We weight each agency by its historical skill and price from the blend. When they disagree, you see it, and the price says so.
             </p>
-            <Button variant="secondary" size="sm" className="mt-4" onClick={() => gate({ title: 'Get launch updates', body: 'We’ll email you when Raincheck goes live and when we add new cities and forecast sources.' })}>
-              <Bell size={14} /> Notify me at launch
-            </Button>
+            <Link to="/how-it-works">
+              <Button variant="secondary" size="sm" className="mt-4">
+                <BookOpen size={14} /> See the pricing model
+              </Button>
+            </Link>
           </div>
           <div className="grid flex-1 grid-cols-2 gap-2 sm:grid-cols-3">
             {AGENCIES.map((a) => (

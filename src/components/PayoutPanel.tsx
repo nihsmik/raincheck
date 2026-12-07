@@ -6,10 +6,10 @@ import { fmtCents, fmtUSD } from '../lib/format'
 import { MAX_PREMIUM, MIN_PREMIUM, type Quote } from '../lib/pricing'
 import { Button } from './ui'
 
-const QUICK = [25, 50, 100, 250, 500]
+const QUICK = [2, 5, 10, 25, 50]
 
 /** The core interaction: type what you pay, watch what you get back. */
-export function PayoutPanel({ quote, onPremiumChange, onBuy, ctaLabel }: { quote: Quote; onPremiumChange: (v: number) => void; onBuy: () => void; ctaLabel?: string }) {
+export function PayoutPanel({ quote, onPremiumChange, onBuy, ctaLabel, balance }: { quote: Quote; onPremiumChange: (v: number) => void; onBuy: () => void; ctaLabel?: string; balance?: number | null }) {
   const payout = useAnimatedNumber(quote.payout, 700)
   const multiplier = useAnimatedNumber(quote.multiplier, 700)
   const [text, setText] = useState(String(quote.premium))
@@ -33,7 +33,7 @@ export function PayoutPanel({ quote, onPremiumChange, onBuy, ctaLabel }: { quote
     onPremiumChange(Math.min(MAX_PREMIUM, Math.max(MIN_PREMIUM, Math.round(n))))
   }
 
-  const sliderMax = 1000
+  const sliderMax = 100
   const pct = Math.min(100, ((quote.premium - MIN_PREMIUM) / (sliderMax - MIN_PREMIUM)) * 100)
   const payoutBar = Math.min(100, (quote.payout / Math.max(quote.payout, quote.premium * 4)) * 100)
   const premiumBar = Math.max(4, (quote.premium / Math.max(quote.payout, quote.premium * 4)) * 100)
@@ -41,7 +41,10 @@ export function PayoutPanel({ quote, onPremiumChange, onBuy, ctaLabel }: { quote
   return (
     <div className="rounded-card border border-border bg-surface shadow-card">
       <div className="p-5">
-        <label className="text-xs font-semibold uppercase tracking-wider text-faint">You pay</label>
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-semibold uppercase tracking-wider text-faint">You pay</label>
+          {balance != null && <span className="tnum text-xs text-muted">Balance {fmtUSD(balance, 2)}</span>}
+        </div>
         <div className="mt-2 flex items-center rounded-xl border border-border bg-bg px-4 transition focus-within:border-green/60 focus-within:ring-2 focus-within:ring-green/20">
           <span className="text-2xl font-bold text-muted">$</span>
           <input
@@ -75,7 +78,7 @@ export function PayoutPanel({ quote, onPremiumChange, onBuy, ctaLabel }: { quote
           type="range"
           min={MIN_PREMIUM}
           max={sliderMax}
-          step={5}
+          step={1}
           value={Math.min(sliderMax, quote.premium)}
           onChange={(e) => onPremiumChange(Number(e.target.value))}
           className="mt-4"
@@ -113,7 +116,7 @@ export function PayoutPanel({ quote, onPremiumChange, onBuy, ctaLabel }: { quote
             transition={{ duration: 0.25 }}
             className="tnum mt-1 text-[44px] font-extrabold leading-none tracking-tight text-green"
           >
-            {fmtUSD(payout)}
+            {fmtUSD(payout, 2)}
           </motion.div>
 
           <div className="mt-4 space-y-2">
@@ -133,7 +136,7 @@ export function PayoutPanel({ quote, onPremiumChange, onBuy, ctaLabel }: { quote
                   transition={{ type: 'spring', stiffness: 160, damping: 24 }}
                 />
               </div>
-              <span className="tnum w-16 text-right font-semibold text-green">{fmtUSD(quote.payout)}</span>
+              <span className="tnum w-16 text-right font-semibold text-green">{fmtUSD(quote.payout, 2)}</span>
             </div>
           </div>
 

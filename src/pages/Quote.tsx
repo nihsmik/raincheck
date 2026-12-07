@@ -2,29 +2,32 @@ import { CalendarDays, ChevronDown, CloudRain, MapPin } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ChanceDisplay } from '../components/ChanceDisplay'
-import { useEmailGate } from '../components/EmailGate'
 import { ForecastSources } from '../components/ForecastSources'
+import { ForecastStatus } from '../components/ForecastStatus'
 import { PayoutPanel } from '../components/PayoutPanel'
 import { ProbabilityChart } from '../components/ProbabilityChart'
 import { RainScene } from '../components/RainScene'
 import { Badge, Card, Chip } from '../components/ui'
 import { CITIES, cityById } from '../data/cities'
-import { addDays, fmtDate, fmtUSD, toISODate, today } from '../lib/format'
-import { computeQuote, spreadLabel, THRESHOLDS, WINDOWS, type Threshold, type Window } from '../lib/pricing'
+import { useAuth } from '../lib/auth'
+import { fmtDate } from '../lib/format'
+import { useCityForecast } from '../lib/forecasts'
+import { addDaysISO, computeQuote, localToday, MAX_LEAD_DAYS, MIN_LEAD_DAYS, spreadLabel, THRESHOLDS, WINDOWS, type Threshold, type Window } from '../lib/pricing'
 
 export function Quote() {
   const [params, setParams] = useSearchParams()
   const navigate = useNavigate()
-  const { gate } = useEmailGate()
-
-  const minDate = toISODate(addDays(today(), 2))
-  const maxDate = toISODate(addDays(today(), 30))
+  const { session, profile } = useAuth()
 
   const cityId = cityById(params.get('city') ?? '')?.id ?? 'nyc'
-  const date = params.get('date') && params.get('date')! >= minDate && params.get('date')! <= maxDate ? params.get('date')! : toISODate(addDays(today(), 14))
+  const cityToday = localToday(cityById(cityId)!.timezone)
+  const minDate = addDaysISO(cityToday, MIN_LEAD_DAYS)
+  const maxDate = addDaysISO(cityToday, MAX_LEAD_DAYS)
+  const date = params.get('date') && params.get('date')! >= minDate && params.get('date')! <= maxDate ? params.get('date')! : addDaysISO(cityToday, 7)
   const threshold = (['light', 'moderate', 'heavy'].includes(params.get('t') ?? '') ? params.get('t') : 'light') as Threshold
   const window_ = (['allday', 'morning', 'afternoon', 'evening'].includes(params.get('w') ?? '') ? params.get('w') : 'allday') as Window
-  const premium = Number(params.get('p')) || 100
+  const premium = Number(params.get('p')) || 10
+  const fc = useCityForecast(cityId)
 
   const set = (patch: Record<string, string>) => {
     const next = new URLSearchParams(params)
@@ -32,15 +35,13 @@ export function Quote() {
     setParams(next, { replace: true })
   }
 
-  const quote = useMemo(() => computeQuote({ cityId, date, threshold, window: window_, premium }), [cityId, date, threshold, window_, premium])
-  const spread = spreadLabel(quote.spread)
+  const quote = useMemo(() => computeQuote({ cityId, date, threshold, window: window_, premium }, fc), [cityId, date, threshold, window_, premium, fc])
+  const spread = spreadLabel(quote.spread, quote.source)
+  const selectedLabel = quote.outlook.find((o) => o.date === date)?.label
 
   const buy = () => {
-    const ctx = `${quote.city.name} · ${fmtDate(date)} · ${fmtUSD(quote.premium)} → ${fmtUSD(quote.payout)}`
-    gate({
-      context: ctx,
-      onContinue: () => navigate(`/checkout?city=${cityId}&date=${date}&t=${threshold}&w=${window_}&p=${quote.premium}`),
-    })
+    const checkout = `/checkout?city=${cityId}&date=${date}&t=${threshold}&w=${window_}&p=${quote.premium}`
+    navigate(session ? checkout : `/signup?next=${encodeURIComponent(checkout)}`)
   }
 
   return (
@@ -67,7 +68,7 @@ export function Quote() {
                   onChange={(e) => e.target.value && set({ date: e.target.value })}
                   className="h-12 w-full rounded-xl border border-border bg-bg px-3 text-sm font-medium text-text outline-none transition focus:border-green/60"
                 />
-                <div className="mt-1 text-[11px] text-faint">2 to 30 days ahead · {quote.leadDays} days from now</div>
+                <div className="mt-1 text-[11px] text-faint">{MIN_LEAD_DAYS} to {MAX_LEAD_DAYS} days ahead · {quote.leadDays} days from now (local time)</div>
               </Field>
             </div>
 
@@ -108,7 +109,7 @@ export function Quote() {
             <div className="relative h-44">
               <RainScene probability={quote.consensus} className="absolute inset-0" />
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between p-5">
-                <ChanceDisplay probability={quote.consensus} change={quote.change24h} size="xl" label={`chance of ≥ ${THRESHOLDS[threshold].mm} mm · ${WINDOWS[window_].label.toLowerCase()}`} />
+                <ChanceDisplay probability={quote.consensus} size="xl" label={`chance of ≥ ${THRESHOLDS[threshold].mm} mm · ${WINDOWS[window_].label.toLowerCase()}`} />
                 <div className="hidden text-right sm:block">
                   <Badge tone={spread.tone}>{spread.label}</Badge>
                   <div className="mt-1.5 text-xs text-muted">
@@ -119,10 +120,10 @@ export function Quote() {
             </div>
             <div className="border-t border-border p-5">
               <div className="mb-3 flex items-center justify-between">
-                <h3 className="text-sm font-semibold">Chance of rain, last 14 days</h3>
-                <span className="text-xs text-muted">consensus of 6 agencies</span>
+                <h3 className="text-sm font-semibold">Same cover, next 16 days</h3>
+                <ForecastStatus fc={fc} source={quote.source} />
               </div>
-              <ProbabilityChart data={quote.history} height={200} />
+              <ProbabilityChart data={quote.outlook} height={200} highlight={selectedLabel} />
             </div>
             <div className="border-t border-border p-5">
               <div className="mb-1 flex items-center justify-between">
@@ -136,10 +137,10 @@ export function Quote() {
 
         {/* Right: payout */}
         <div className="lg:sticky lg:top-20 lg:self-start">
-          <PayoutPanel quote={quote} onPremiumChange={(v) => set({ p: String(v) })} onBuy={buy} />
+          <PayoutPanel quote={quote} onPremiumChange={(v) => set({ p: String(v) })} onBuy={buy} balance={profile?.balance} ctaLabel={session ? undefined : 'Sign up to lock this price'} />
           <div className="mt-3 rounded-card border border-border bg-surface p-4 text-xs leading-relaxed text-muted">
             <div className="mb-1 font-semibold text-text-2">Resolution</div>
-            Pays {fmtUSD(quote.payout)} if <span className="text-text">{quote.city.station}</span> records ≥ {THRESHOLDS[threshold].mm} mm between {WINDOWS[window_].hours} local time on {fmtDate(date, { month: 'long', day: 'numeric', year: 'numeric' })}. Settled within 24 hours of the window closing.
+            Pays ${quote.payout.toFixed(2)} if <span className="text-text">{quote.city.station}</span> records ≥ {THRESHOLDS[threshold].mm} mm between {WINDOWS[window_].hours} local time on {fmtDate(date, { month: 'long', day: 'numeric', year: 'numeric' })}. Settled within 24 hours of the window closing.
           </div>
         </div>
       </div>

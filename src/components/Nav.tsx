@@ -1,8 +1,9 @@
-import { Menu, Search, Umbrella, X } from 'lucide-react'
+import { LogOut, Menu, Search, Shield, Umbrella, Wallet, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { CITIES } from '../data/cities'
-import { useEmailGate } from './EmailGate'
+import { useAuth } from '../lib/auth'
+import { fmtUSD } from '../lib/format'
 import { Button } from './ui'
 
 const links = [
@@ -10,10 +11,11 @@ const links = [
   { to: '/quote', label: 'Get a quote' },
   { to: '/how-it-works', label: 'How it works' },
   { to: '/dashboard', label: 'My covers' },
+  { to: '/wallet', label: 'Wallet' },
 ]
 
 export function Nav() {
-  const { gate } = useEmailGate()
+  const { session, profile, signOut } = useAuth()
   const navigate = useNavigate()
   const [q, setQ] = useState('')
   const [mobile, setMobile] = useState(false)
@@ -62,10 +64,26 @@ export function Nav() {
         </nav>
 
         <div className="ml-auto hidden items-center gap-2 lg:ml-2 lg:flex">
-          <Button variant="ghost" onClick={() => gate({ title: 'Accounts open at launch', body: 'Leave your email and we’ll create your account the day we go live.' })}>
-            Log in
-          </Button>
-          <Button onClick={() => gate({})}>Sign up</Button>
+          {session ? (
+            <>
+              {profile?.is_admin && (
+                <Link to="/admin">
+                  <Button variant="ghost" size="sm"><Shield size={14} /> Admin</Button>
+                </Link>
+              )}
+              <Link to="/wallet" className="tnum inline-flex h-10 items-center gap-2 rounded-lg border border-green/30 bg-green-soft px-3 text-sm font-bold text-green transition hover:bg-green/20">
+                <Wallet size={15} /> {profile ? fmtUSD(profile.balance, 2) : '…'}
+              </Link>
+              <Button variant="ghost" size="sm" onClick={() => { navigate('/'); signOut() }} aria-label="Log out">
+                <LogOut size={15} />
+              </Button>
+            </>
+          ) : (
+            <>
+              <Link to="/login"><Button variant="ghost">Log in</Button></Link>
+              <Link to="/signup"><Button>Sign up · get $10</Button></Link>
+            </>
+          )}
         </div>
 
         <button className="ml-auto rounded-md p-2 text-text-2 lg:hidden" onClick={() => setMobile((v) => !v)} aria-label="Menu">
@@ -91,13 +109,23 @@ export function Nav() {
               </NavLink>
             ))}
           </div>
-          <div className="mt-3 flex gap-2">
-            <Button variant="secondary" className="flex-1" onClick={() => gate({})}>
-              Log in
-            </Button>
-            <Button className="flex-1" onClick={() => gate({})}>
-              Sign up
-            </Button>
+          <div className="mt-3 flex gap-2" onClick={() => setMobile(false)}>
+            {session ? (
+              <>
+                <Link to="/wallet" className="flex-1">
+                  <Button variant="secondary" className="tnum w-full"><Wallet size={15} /> {profile ? fmtUSD(profile.balance, 2) : '…'}</Button>
+                </Link>
+                {profile?.is_admin && (
+                  <Link to="/admin"><Button variant="secondary"><Shield size={15} /></Button></Link>
+                )}
+                <Button variant="secondary" onClick={() => { navigate('/'); signOut() }} aria-label="Log out"><LogOut size={15} /></Button>
+              </>
+            ) : (
+              <>
+                <Link to="/login" className="flex-1"><Button variant="secondary" className="w-full">Log in</Button></Link>
+                <Link to="/signup" className="flex-1"><Button className="w-full">Sign up · $10</Button></Link>
+              </>
+            )}
           </div>
         </div>
       )}

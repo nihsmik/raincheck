@@ -2,7 +2,7 @@ import { ArrowRight, CloudRain, Gauge, Layers, Scale, ShieldCheck, Zap } from 'l
 import { Link } from 'react-router-dom'
 import { Button, Card } from '../components/ui'
 import { AGENCIES } from '../data/agencies'
-import { FEE, LOADING } from '../lib/pricing'
+import { CLIMO_BLEND, FEE, LOADING, MAX_LEAD_DAYS } from '../lib/pricing'
 
 export function HowItWorks() {
   return (
@@ -16,9 +16,9 @@ export function HowItWorks() {
 
       <div className="mt-12 grid gap-4 md:grid-cols-3">
         {[
-          { n: '01', icon: Layers, t: 'Six forecasts, one number', d: 'We pull rain probabilities from ECMWF, NOAA, UK Met Office, JMA, DWD and Météo-France, weight them by historical skill, and publish a consensus chance.' },
+          { n: '01', icon: Layers, t: 'Six forecasts, one number', d: 'We pull hourly rain forecasts from ECMWF, NOAA, UK Met Office, JMA, DWD and Météo-France (live, via Open-Meteo), turn each into a chance for your window and threshold, and publish a weighted consensus.' },
           { n: '02', icon: Gauge, t: 'Probability becomes price', d: 'The price per $1 of cover is the consensus chance times a small margin. 32% chance of rain means about 41¢ per $1. You choose how much to pay.' },
-          { n: '03', icon: ShieldCheck, t: 'The gauge settles it', d: 'On the day, the official station reading is compared against your threshold and window. Above it, you are paid within 24 hours. Below it, nothing to do.' },
+          { n: '03', icon: ShieldCheck, t: 'The gauge settles it', d: 'After the day, measured rainfall at the station is compared against your threshold and window. Above it, the payout lands in your wallet within 24 hours.' },
         ].map((s) => (
           <Card key={s.n} className="p-5">
             <div className="flex items-center justify-between">
@@ -38,6 +38,7 @@ export function HowItWorks() {
         <div className="grid gap-6 p-5 md:grid-cols-2">
           <div>
             <div className="rounded-xl border border-border bg-bg p-4 font-mono text-sm leading-7 text-text-2">
+              <div><span className="text-faint">pᵢ</span> = {1 - CLIMO_BLEND} × model(mmᵢ, popᵢ) + {CLIMO_BLEND} × climatology</div>
               <div><span className="text-faint">consensus</span> = Σ wᵢ · pᵢ</div>
               <div><span className="text-faint">spread</span> = max(pᵢ) − min(pᵢ)</div>
               <div><span className="text-faint">price</span> = consensus × {LOADING} × (1 + spread/2) + {FEE}</div>
@@ -58,7 +59,7 @@ export function HowItWorks() {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-xs leading-relaxed text-muted">Weights are recalibrated monthly from each model's Brier score on the stations we settle against.</p>
+            <p className="mt-3 text-xs leading-relaxed text-muted">Weights are re-normalised over the agencies whose model run reaches your date. Shorter-range models (Météo-France, DWD, UK Met Office) drop out first; beyond every model's range the price falls back to the seasonal average.</p>
           </div>
         </div>
       </Card>
@@ -67,7 +68,7 @@ export function HowItWorks() {
         <Card className="p-5">
           <h3 className="flex items-center gap-2 font-semibold"><Zap size={16} className="text-amber" /> Why buy early?</h3>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            Thirty days out, the forecast is mostly climatology, so prices sit near the seasonal average. As the date approaches and models converge on rain, the price climbs. Lock in early and the price never moves against you.
+            {MAX_LEAD_DAYS} days out only the long-range models reach your date, so prices sit near the seasonal average. As the date approaches and models converge on rain, the price climbs. Lock in early and the price never moves against you.
           </p>
         </Card>
         <Card className="p-5">

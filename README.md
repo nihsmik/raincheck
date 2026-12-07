@@ -4,35 +4,64 @@
 
 **Live:** https://ephemeral-lokum-2f5bd7.netlify.app · **Repo:** https://github.com/nihsmik/raincheck
 
-Pick a city and a date, choose what you pay, and see what you get back if the official rain gauge crosses your threshold. Prices are derived from a consensus of six forecast agencies, the way a prediction market prices an outcome: the price per $1 of cover *is* the probability of rain, plus a small margin.
+Pick a city and a date, choose what you pay, and see what you get back if rain at the station crosses your threshold. Prices come from live forecasts by six agencies (via Open-Meteo): the price per $1 of cover *is* the probability of rain, plus a small margin.
 
-> Front-end prototype built for a software business course. All forecasts, prices and payouts are simulated. Not an offer of insurance.
+> MVP built for a software business course. Forecasts are live; balances are virtual credit with no cash value. Not an offer of insurance.
 
-## The idea
+## What the MVP does
 
-| Traditional event insurance | Raincheck |
+| | |
 |---|---|
-| Prove your loss, file a claim, wait weeks | A rain gauge reading settles it automatically within 24h |
-| Opaque pricing | Price = consensus chance of rain × 1.2 + 3¢, shown as ¢ per $1 |
-| One underwriter's view of the weather | Six agencies (ECMWF, NOAA, UK Met Office, JMA, DWD, Météo-France) weighted by skill, disagreement visible and priced |
-| Buy whenever | Buy early at near-climatology prices, lock the price before models converge on rain |
+| **Accounts** | Email + password sign-up and login (Supabase Auth, no email confirmation). |
+| **$10 welcome credit** | Granted by a database trigger the moment an account is created. |
+| **Live pricing** | Hourly precipitation + probability from ECMWF, NOAA GFS, UK Met Office, JMA, DWD ICON and Météo-France via [Open-Meteo](https://open-meteo.com) (free, no key). Covers can be bought 2–15 days ahead. |
+| **Covers (bets)** | Paid from the balance. The `place-bet` Edge Function re-prices from a fresh forecast on the server and the database debits the stake atomically, so the browser can't set its own price. |
+| **Settlement** | Manual, in `/admin`: once a cover's window has closed, the admin sees measured rainfall for that window and clicks *Pay* or *No rain*. |
+| **Withdrawals** | Users request one from `/wallet` (min $5). The amount is held immediately; the admin approves it, or rejects it and the credit returns. |
+| **Deposits** | Button only. Clicks are logged as purchase intent. |
+| **Referral** | Each user gets a code and share link. When an invited friend places a first cover, both get $5. |
+| **AARRR dashboard** | `/admin` → Overview: acquisition, activation, retention, referral, revenue intent, plus clicks on unbuilt features. |
 
 ## Pages
 
-- `/` Explore: live-priced covers for popular events, category tabs
-- `/quote` Build your cover: city, date, hours, rainfall threshold, premium → animated payout
-- `/cover/:id` Cover detail: probability chart, per-agency forecast, rules, activity, buy panel
-- `/checkout` → `/confirmation/:id` Mock purchase flow (policy stored in localStorage)
-- `/dashboard` My covers: active covers with live odds, settled history
+- `/` Explore: live-priced covers for featured events
+- `/quote` Build your cover: city, date, hours, rainfall threshold, premium → payout, 16-day outlook, per-agency forecasts
+- `/cover/:id` Featured cover detail
+- `/signup`, `/login` (`/signup?ref=CODE` pre-fills a referral code)
+- `/checkout` → `/confirmation/:code` Pay from balance
+- `/dashboard` My covers: live odds for active covers, settled history
+- `/wallet` Balance, deposit, withdraw, referral code, transaction history
+- `/admin` Admins only: AARRR, settle covers, withdrawals, users and manual credit
 - `/how-it-works` Pricing formula and agency weights
-
-Every "commit" action (buy, pay, sign up, log in, watch, share, download…) opens an email-capture modal. Only the email address is sent; the sheet stores it with a server-side timestamp and nothing else. Purchase flows continue once an email is on file; every other button reopens the modal with the stored address prefilled.
 
 ## Stack
 
-Vite · React 19 · TypeScript · Tailwind CSS v4 · React Router · Recharts · Framer Motion · lucide-react
+Vite · React 19 · TypeScript · Tailwind CSS v4 · React Router · Recharts · Framer Motion · Supabase (Postgres, Auth, Edge Functions) · Open-Meteo
 
-No backend. Forecasts come from a deterministic seeded generator (`src/lib/pricing.ts`) so the same city + date always shows the same numbers, and dates are computed relative to today so the demo never goes stale.
+```
+src/                         React app
+supabase/migrations/         Schema, row-level security, balance functions, admin RPCs, AARRR metrics
+supabase/functions/place-bet Server-side pricing + atomic debit
+supabase/functions/_shared   Cities, agencies, Open-Meteo client and pricing engine
+                             (imported by both the app, via the @shared alias, and the Edge Function)
+```
+
+### How money moves
+
+Balances live in `profiles.balance` with a `CHECK (balance >= 0)`. Clients can only read. Every change goes through `private.apply_tx()`, which updates the balance and appends to `transactions` (the ledger) together. The functions that call it:
+
+| Function | Who | Effect |
+|---|---|---|
+| `handle_new_user` (trigger) | sign-up | +$10 `signup_bonus`, referral link recorded |
+| `place_bet` | `place-bet` Edge Function only | −stake; first cover of a referred user → +$5 to both |
+| `request_withdrawal` | user | −amount held, `withdrawals` row `pending` |
+| `admin_settle_bet` | admin | won → +payout |
+| `admin_process_withdrawal` | admin | rejected → +amount back |
+| `admin_grant` | admin | ± manual adjustment |
+
+### Pricing
+
+For each agency: sum the model's hourly precipitation over your window, turn it into a chance of reaching your threshold (an S-curve around the threshold, averaged with the model's own precipitation probability where it publishes one), then blend 85/15 with climatology. The consensus is the weighted average over agencies whose run reaches the date; price = consensus × 1.2 × (1 + spread/2) + 3¢, clamped to 6–92¢. Code: `supabase/functions/_shared/quote.ts`.
 
 ## Run locally
 
@@ -41,33 +70,25 @@ npm install
 npm run dev
 ```
 
+## Backend (Supabase)
+
+The project is linked to Supabase project `dintfcutieeptvwdfizs`. The app ships with the public URL and publishable key as defaults (`src/lib/supabase.ts`), so Netlify needs no environment variables. Override with `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local` if needed.
+
+```bash
+supabase db push --remote            # apply migrations
+supabase functions deploy place-bet --use-api --no-verify-jwt
+```
+
+**Make someone an admin** (after they sign up): in the Supabase SQL editor run
+
+```sql
+update public.profiles set is_admin = true where email = 'you@example.com';
+```
+
 ## Deploy to Netlify
 
-Import the repo in Netlify. Build command `npm run build`, publish directory `dist`, SPA redirect: all in `netlify.toml` and `public/_redirects`. No environment variables needed.
+Import the repo in Netlify. Build command `npm run build`, publish directory `dist`, SPA redirect: all in `netlify.toml` and `public/_redirects`.
 
-## Email capture → Google Sheets
+## Earlier launch test
 
-Leads are POSTed to a Google Apps Script web app that appends a row to a Google Sheet.
-
-1. Put your Google Sheet's ID in `SHEET_ID` at the top of [`apps-script/Code.gs`](apps-script/Code.gs). A `leads` tab with a header row is created on the first request.
-2. Open Apps Script (Extensions → Apps Script from the sheet), paste the file, save.
-3. Deploy → New deployment → Web app → Execute as **Me**, access **Anyone**. Copy the URL. If you change the code later, Deploy → Manage deployments → edit → **New version**, or the web app keeps serving the old code.
-4. Open the URL in a browser. `{"ok":true,"leads":0}` means it works.
-5. Paste the URL into `SHEETS_ENDPOINT` in `src/lib/leads.ts`. An empty string switches the modal to demo mode (console only).
-
-Each row is just `timestamp, email`. Channel attribution is done by posting to one channel at a time and reading the timestamps.
-
-## Launch test
-
-The Reddit posting plan, post copy and XYZ hypotheses are in [`docs/LAUNCH.md`](docs/LAUNCH.md).
-
-## Project structure
-
-```
-src/
-  components/   Nav, Footer, EmailGate (modal), PayoutPanel, RainScene, charts, cards
-  pages/        Home, Quote, CoverDetail, Checkout, Confirmation, Dashboard, HowItWorks, NotFound
-  lib/          pricing engine, seeded RNG, formatting, policy store, lead submission
-  data/         cities + monthly rain climatology, forecast agencies, featured events
-apps-script/    Google Apps Script web app that appends leads to the sheet
-```
+Before the MVP, the site was a front-end prototype that collected emails into a Google Sheet (`apps-script/`, no longer used by the app). The Reddit posting plan and XYZ hypotheses are in [`docs/LAUNCH.md`](docs/LAUNCH.md).

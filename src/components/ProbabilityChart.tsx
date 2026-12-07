@@ -1,7 +1,9 @@
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import type { HistoryPoint } from '../lib/pricing'
+import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 
-export function ProbabilityChart({ data, height = 220, color = '#60A5FA' }: { data: HistoryPoint[]; height?: number; color?: string }) {
+type Point = { label: string; probability: number }
+
+/** Chance of rain per day; `highlight` marks the selected day by label. */
+export function ProbabilityChart({ data, height = 220, color = '#60A5FA', highlight }: { data: Point[]; height?: number; color?: string; highlight?: string }) {
   const rows = data.map((d) => ({ ...d, pct: Math.round(d.probability * 100) }))
   return (
     <div style={{ height }} className="w-full">
@@ -22,6 +24,7 @@ export function ProbabilityChart({ data, height = 220, color = '#60A5FA' }: { da
             labelStyle={{ color: '#8B95A5', marginBottom: 4 }}
             formatter={(v) => [`${v}%`, 'Chance of rain']}
           />
+          {highlight && <ReferenceLine x={highlight} stroke="#22C55E" strokeDasharray="4 3" label={{ value: 'Your day', position: 'insideTopRight', fill: '#22C55E', fontSize: 11 }} />}
           <Area type="monotone" dataKey="pct" stroke={color} strokeWidth={2} fill="url(#chartFill)" dot={false} activeDot={{ r: 4, fill: color, stroke: '#0B0E14', strokeWidth: 2 }} isAnimationActive animationDuration={600} />
         </AreaChart>
       </ResponsiveContainer>

@@ -2,15 +2,18 @@ import { Activity, BookOpen, CalendarDays, ChevronLeft, CloudRain, MapPin, Share
 import { useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { ChanceDisplay } from '../components/ChanceDisplay'
-import { useEmailGate } from '../components/EmailGate'
+import { useComingSoon } from '../components/ComingSoon'
 import { ForecastSources } from '../components/ForecastSources'
+import { ForecastStatus } from '../components/ForecastStatus'
 import { PayoutPanel } from '../components/PayoutPanel'
 import { ProbabilityChart } from '../components/ProbabilityChart'
 import { RainScene } from '../components/RainScene'
 import { Badge, Button, Card } from '../components/ui'
 import { eventById, eventDate } from '../data/events'
-import { fmtDate, fmtDateLong, fmtUSD } from '../lib/format'
-import { computeQuote, spreadLabel, THRESHOLDS, WINDOWS } from '../lib/pricing'
+import { useAuth } from '../lib/auth'
+import { fmtDateLong, fmtUSD } from '../lib/format'
+import { useCityForecast } from '../lib/forecasts'
+import { computeQuote, MAX_LEAD_DAYS, spreadLabel, THRESHOLDS, WINDOWS } from '../lib/pricing'
 import { seeded } from '../lib/rng'
 
 const TABS = ['Forecast', 'Rules', 'Activity'] as const
@@ -19,27 +22,42 @@ export function CoverDetail() {
   const { id = '' } = useParams()
   const event = eventById(id)
   const navigate = useNavigate()
-  const { gate } = useEmailGate()
-  const [premium, setPremium] = useState(100)
+  const { show } = useComingSoon()
+  const { session, profile } = useAuth()
+  const [premium, setPremium] = useState(10)
   const [tab, setTab] = useState<(typeof TABS)[number]>('Forecast')
-  const [range, setRange] = useState<'7D' | '14D'>('14D')
+  const [range, setRange] = useState<'7D' | '16D'>('16D')
 
   const date = event ? eventDate(event) : ''
+  const fc = useCityForecast(event?.cityId ?? '')
   const quote = useMemo(
-    () => (event ? computeQuote({ cityId: event.cityId, date, threshold: event.threshold, window: event.window, premium }) : null),
-    [event, date, premium],
+    () => (event ? computeQuote({ cityId: event.cityId, date, threshold: event.threshold, window: event.window, premium }, fc) : null),
+    [event, date, premium, fc],
   )
 
   if (!event || !quote) return <Navigate to="/404" replace />
 
-  const spread = spreadLabel(quote.spread)
-  const history = range === '7D' ? quote.history.slice(-7) : quote.history
+  const spread = spreadLabel(quote.spread, quote.source)
+  const history = range === '7D' ? quote.outlook.slice(0, 8) : quote.outlook
+  const selectedLabel = quote.outlook.find((o) => o.date === date)?.label
 
-  const buy = () =>
-    gate({
-      context: `${event.title} · ${fmtDate(date)} · ${fmtUSD(quote.premium)} → ${fmtUSD(quote.payout)}`,
-      onContinue: () => navigate(`/checkout?city=${event.cityId}&date=${date}&t=${event.threshold}&w=${event.window}&p=${quote.premium}&title=${encodeURIComponent(event.title)}`),
-    })
+  const buy = () => {
+    const checkout = `/checkout?city=${event.cityId}&date=${date}&t=${event.threshold}&w=${event.window}&p=${quote.premium}&title=${encodeURIComponent(event.title)}`
+    navigate(session ? checkout : `/signup?next=${encodeURIComponent(checkout)}`)
+  }
+
+  const shareCover = async () => {
+    const url = window.location.href
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: event.title, text: `Rain cover for ${event.title}`, url })
+        return
+      } catch {
+        /* cancelled */
+      }
+    }
+    show({ feature: 'share_cover', title: 'Sharing is coming soon', body: 'One-tap sharing to chats and socials is next on our list. For now, copy the address bar link.' })
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
@@ -64,14 +82,14 @@ export function CoverDetail() {
               </div>
             </div>
             <div className="flex flex-wrap items-end justify-between gap-4 border-t border-border p-5">
-              <ChanceDisplay probability={quote.consensus} change={quote.change24h} size="xl" label={`chance of ≥ ${THRESHOLDS[event.threshold].mm} mm during the window`} />
+              <ChanceDisplay probability={quote.consensus} size="xl" label={`chance of ≥ ${THRESHOLDS[event.threshold].mm} mm during the window`} />
               <div className="flex flex-col items-end gap-2">
                 <Badge tone={spread.tone}>{spread.label}</Badge>
                 <div className="flex gap-2">
-                  <Button variant="secondary" size="sm" onClick={() => gate({ title: 'Watchlists arrive at launch', body: 'Leave your email and we’ll ping you when this cover’s price moves.' })}>
+                  <Button variant="secondary" size="sm" onClick={() => show({ feature: 'watchlist', title: 'Watchlists are coming soon', body: 'Soon you can watch a cover and get pinged when its price moves.' })}>
                     <Star size={14} /> Watch
                   </Button>
-                  <Button variant="secondary" size="sm" onClick={() => gate({})}>
+                  <Button variant="secondary" size="sm" onClick={shareCover}>
                     <Share2 size={14} /> Share
                   </Button>
                 </div>
@@ -81,20 +99,23 @@ export function CoverDetail() {
 
           <Card className="p-5">
             <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-sm font-semibold">Chance of rain</h3>
+              <div>
+                <h3 className="text-sm font-semibold">Chance of rain by day</h3>
+                <ForecastStatus fc={fc} source={quote.source} />
+              </div>
               <div className="flex rounded-lg border border-border bg-surface-2 p-0.5">
-                {(['7D', '14D'] as const).map((r) => (
+                {(['7D', '16D'] as const).map((r) => (
                   <button key={r} onClick={() => setRange(r)} className={`rounded-md px-2.5 py-1 text-xs font-semibold transition ${range === r ? 'bg-surface-3 text-text' : 'text-muted hover:text-text'}`}>
                     {r}
                   </button>
                 ))}
               </div>
             </div>
-            <ProbabilityChart data={history} height={240} />
+            <ProbabilityChart data={history} height={240} highlight={selectedLabel} />
             <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
-              <Stat label="14d low" value={`${Math.round(Math.min(...quote.history.map((h) => h.probability)) * 100)}%`} />
-              <Stat label="14d high" value={`${Math.round(Math.max(...quote.history.map((h) => h.probability)) * 100)}%`} />
-              <Stat label="Climatology" value={`${Math.round(quote.baseline * 100)}%`} hint="typical for this month" />
+              <Stat label="16-day low" value={`${Math.round(Math.min(...quote.outlook.map((h) => h.probability)) * 100)}%`} />
+              <Stat label="16-day high" value={`${Math.round(Math.max(...quote.outlook.map((h) => h.probability)) * 100)}%`} />
+              <Stat label="Climatology" value={`${Math.round(quote.climatology * 100)}%`} hint="typical for this month" />
             </div>
           </Card>
 
@@ -109,7 +130,7 @@ export function CoverDetail() {
             <div className="p-5">
               {tab === 'Forecast' && (
                 <>
-                  <p className="mb-2 text-xs text-muted">Each agency's probability that rainfall reaches {THRESHOLDS[event.threshold].mm} mm in the window. Weighted by historical skill into the consensus.</p>
+                  <p className="mb-2 text-xs text-muted">Each agency's probability that rainfall reaches {THRESHOLDS[event.threshold].mm} mm in the window, from its latest model run via Open-Meteo. Weighted into the consensus.</p>
                   <ForecastSources forecasts={quote.forecasts} consensus={quote.consensus} />
                 </>
               )}
@@ -119,13 +140,13 @@ export function CoverDetail() {
                     The official station <span className="text-text">{quote.city.station}</span> records cumulative precipitation of <span className="text-text">{THRESHOLDS[event.threshold].mm} mm or more</span> between <span className="text-text">{WINDOWS[event.window].hours}</span> local time on <span className="text-text">{fmtDateLong(date)}</span>.
                   </Rule>
                   <Rule icon={BookOpen} title="Data source">
-                    Hourly precipitation from the national meteorological service. If the primary station is offline, the nearest certified station within 15 km is used.
+                    Hourly precipitation for the station's coordinates from Open-Meteo, which blends national weather service data and model analysis.
                   </Rule>
                   <Rule icon={Activity} title="Settlement">
-                    Resolved automatically within 24 hours after the window closes. Payout is sent to your original payment method. No documentation required.
+                    Settled within 24 hours after the window closes. Payouts land in your Raincheck wallet. No claim form.
                   </Rule>
                   <Rule icon={CalendarDays} title="Purchase window">
-                    Cover can be bought from 30 days to 48 hours before the event. Price is locked at purchase and never changes afterwards.
+                    Cover can be bought from {MAX_LEAD_DAYS} days to 48 hours before the event (as far as the forecast models reach). Price is locked at purchase and never changes afterwards.
                   </Rule>
                 </div>
               )}
@@ -135,7 +156,7 @@ export function CoverDetail() {
         </div>
 
         <div className="lg:sticky lg:top-20 lg:self-start">
-          <PayoutPanel quote={quote} onPremiumChange={setPremium} onBuy={buy} />
+          <PayoutPanel quote={quote} onPremiumChange={setPremium} onBuy={buy} balance={profile?.balance} ctaLabel={session ? undefined : 'Sign up to lock this price'} />
           <div className="mt-3 grid grid-cols-2 gap-2 text-xs">
             <div className="rounded-card border border-border bg-surface p-3">
               <div className="text-faint">Cover sold</div>

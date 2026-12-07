@@ -1,6 +1,7 @@
 import { CalendarDays, MapPin, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { eventDate, type FeaturedEvent } from '../data/events'
+import { useCityForecast } from '../lib/forecasts'
 import { chanceTone, computeQuote, THRESHOLDS, WINDOWS } from '../lib/pricing'
 import { fmtCents, fmtDate, fmtUSD } from '../lib/format'
 import { Sparkline } from './Sparkline'
@@ -10,7 +11,8 @@ const toneColor = { green: '#22C55E', amber: '#FBBF24', rose: '#FB7185', rain: '
 
 export function CoverCard({ event }: { event: FeaturedEvent }) {
   const date = eventDate(event)
-  const q = computeQuote({ cityId: event.cityId, date, threshold: event.threshold, window: event.window, premium: 100 })
+  const fc = useCityForecast(event.cityId)
+  const q = computeQuote({ cityId: event.cityId, date, threshold: event.threshold, window: event.window, premium: 10 }, fc)
   const tone = chanceTone(q.consensus)
   const color = toneColor[tone]
   return (
@@ -30,10 +32,10 @@ export function CoverCard({ event }: { event: FeaturedEvent }) {
 
         <div className="mt-4 flex items-end justify-between">
           <div>
-            <div className={`tnum text-3xl font-extrabold tracking-tight ${toneText[tone]}`}>{Math.round(q.consensus * 100)}%</div>
+            <div className={`tnum text-3xl font-extrabold tracking-tight ${toneText[tone]} ${fc === undefined ? 'animate-pulse opacity-60' : ''}`}>{Math.round(q.consensus * 100)}%</div>
             <div className="text-xs text-muted">chance of rain · ≥{THRESHOLDS[event.threshold].mm} mm</div>
           </div>
-          <Sparkline values={q.history.map((h) => h.probability)} color={color} />
+          <Sparkline values={q.outlook.map((h) => h.probability)} color={color} />
         </div>
 
         <div className="mt-4 flex items-center gap-3 text-xs text-muted">
